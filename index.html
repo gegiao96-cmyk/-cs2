@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1e8">
+<title>你更适合打 CS2 还是无畏契约？</title>
+<style>
+:root {
+  --paper: #f4f1e8;
+  --paper-2: #e7e1d0;
+  --ink: #080808;
+  --muted: #5b5750;
+  --white: #fffdf5;
+  --cs: #ffb347;
+  --cs-soft: #fff0c7;
+  --val: #ff5f6d;
+  --val-soft: #ffe1e5;
+  --cyan: #94e8ff;
+  --mint: #b7f5ca;
+  --purple: #cdbbff;
+  --shadow: 8px 8px 0 rgba(8, 8, 8, .9);
+  --shadow-soft: 4px 4px 0 rgba(8, 8, 8, .8);
+  --radius: 24px;
+  --font: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+body {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255, 179, 71, .5), transparent 28%),
+    radial-gradient(circle at 88% 18%, rgba(255, 95, 109, .45), transparent 25%),
+    radial-gradient(circle at 18% 88%, rgba(148, 232, 255, .52), transparent 26%),
+    var(--paper);
+}
+
+.app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .18;
+  background-image:
+    linear-gradient(90deg, rgba(8, 8, 8, .6) 1px, transparent 1px),
+    linear-gradient(rgba(8, 8, 8, .45) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+.app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background-image:
+    radial-gradient(circle, rgba(8, 8, 8, .8) 1.2px, transparent 1.2px),
+    radial-gradient(circle, rgba(8, 8, 8, .45) 1px, transparent 1px);
+  background-position: 0 0, 21px 18px;
+  background-size: 62px 62px;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(.99);
+  transition: opacity .24s ease, transform .28s ease, visibility .24s ease;
+  z-index: 1;
+}
+
+.page.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.page.active .panel,
+.page.active .question-card,
+.page.active .result-card,
+.page.active .section {
+  animation: pop .32s cubic-bezier(.2, .9, .2, 1.18) both;
+}
+
+@keyframes pop {
+  from { opacity: .55; transform: translateY(10px) rotate(-.5deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: max(22px, env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));
+}
+
+.shell {
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.ghost-btn,
+.soft-btn,
+.primary-btn,
+.footer-btn,
+.option {
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease, background .16s ease;
+}
+
+.ghost-btn:active,
+.soft-btn:active,
+.primary-btn:active,
+.footer-btn:active,
+.option:active {
+  transform: scale(.98);
+}
+
+.ghost-btn,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: var(--shadow-soft);
+}
+
+.sound-btn.off { opacity: .55; }
+
+.panel {
+  position: relative;
+  margin: 18px auto;
+  padding: 24px 18px 26px;
+  border: 3px solid var(--ink);
+  border-radius: 34px 28px 38px 30px;
+  background: rgba(255, 253, 245, .96);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  text-align: center;
+}
+
+.panel::before,
+.panel::after {
+  content: "";
+  position: absolute;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  opacity: .9;
+}
+
+.panel::before {
+  width: 118px;
+  height: 118px;
+  left: -44px;
+  bottom: -38px;
+  background: var(--cs);
+}
+
+.panel::after {
+  width: 105px;
+  height: 105px;
+  right: -36px;
+  top: -32px;
+  background: var(--val);
+}
+
+.sticker {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: var(--cs-soft);
+  border: 2px solid var(--ink);
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: var(--shadow-soft);
+  animation: floaty 3.2s ease-in-out infinite;
+}
+
+.sticker.one { left: 16px; top: 16px; rotate: -7deg; }
+.sticker.two { right: 18px; top: 28px; rotate: 5deg; background: var(--val-soft); animation-delay: .35s; }
+
+@keyframes floaty {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+
+.hero-mark {
+  position: relative;
+  z-index: 1;
+  width: min(250px, 68vw);
+  height: 188px;
+  margin: 8px auto 14px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.crosshair {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 100% 5px no-repeat,
+    linear-gradient(90deg, var(--ink), var(--ink)) center / 5px 100% no-repeat,
+    var(--white);
+  box-shadow: var(--shadow);
+  animation: bob 3s ease-in-out infinite;
+  transition: transform .16s ease, filter .16s ease;
+}
+
+.hero-mark:hover .crosshair,
+.hero-mark:focus-visible .crosshair {
+  filter: drop-shadow(0 0 0 var(--ink)) brightness(1.03);
+  transform: scale(1.03);
+}
+
+.hero-mark:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 30px;
+}
+
+.hero-mark.armed .crosshair {
+  animation: recoil .24s ease both;
+}
+
+.crosshair::before {
+  content: "";
+  position: absolute;
+  inset: 43px;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+.crosshair::after {
+  content: "VS";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  width: 54px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 14px 10px 16px 12px;
+  background: var(--val);
+  color: var(--white);
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.bullet {
+  position: absolute;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+}
+
+.bullet::before,
+.bullet::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 26px;
+  background: var(--ink);
+  transform-origin: 50% 50%;
+}
+
+.bullet::before { transform: translate(-50%, -50%) rotate(35deg); }
+.bullet::after { transform: translate(-50%, -50%) rotate(-35deg); }
+.bullet.a { left: 9px; bottom: 34px; rotate: -15deg; }
+.bullet.b { right: 6px; top: 24px; rotate: 12deg; background: var(--mint); }
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes recoil {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(7px) scale(.94); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.shot-mark {
+  position: absolute;
+  z-index: 4;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 100% 3px no-repeat,
+    linear-gradient(90deg, var(--ink), var(--ink)) center / 3px 100% no-repeat,
+    var(--cs);
+  transform: translate(-50%, -50%) scale(.35);
+  pointer-events: none;
+  animation: shotMark .58s ease-out forwards;
+}
+
+@keyframes shotMark {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.25) rotate(-20deg); }
+  24% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(6deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.68) rotate(20deg); }
+}
+
+.title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: clamp(34px, 10vw, 55px);
+  line-height: 1.08;
+  letter-spacing: 0;
+  font-weight: 900;
+}
+
+.title span {
+  display: inline-block;
+  text-decoration: underline;
+  text-decoration-color: var(--cs);
+  text-decoration-thickness: 12px;
+  text-underline-offset: -6px;
+}
+
+.subtitle {
+  position: relative;
+  z-index: 1;
+  max-width: 360px;
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 700;
+}
+
+.intro-card {
+  margin: 16px 0;
+  padding: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 24px 20px 28px 22px;
+  background: rgba(255, 253, 245, .9);
+  box-shadow: var(--shadow-soft);
+}
+
+.intro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.mini-card {
+  min-height: 94px;
+  padding: 12px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 20px 16px 24px 18px;
+  text-align: center;
+  background: var(--cs-soft);
+}
+
+.mini-card:nth-child(2) { background: var(--val-soft); }
+.mini-card:nth-child(3) { background: #e9f9ff; }
+
+.mini-ico {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.mini-card b {
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.mini-card small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.primary-btn {
+  width: 100%;
+  min-height: 58px;
+  padding: 15px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 999px 999px 999px 24px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: var(--shadow-soft);
+}
+
+.primary-btn::after {
+  content: "  >";
+  font-size: .9em;
+}
+
+.secondary-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.soft-btn {
+  flex: 1;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: var(--shadow-soft);
+}
+
+.question-header {
+  flex-shrink: 0;
+  padding: max(18px, env(safe-area-inset-top)) 18px 14px;
+  border-bottom: 2px solid var(--ink);
+  background: rgba(244, 241, 232, .94);
+  backdrop-filter: blur(12px);
+}
+
+.q-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.q-num {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.q-pill {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.progress-track {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 12px, #303030 12px 18px);
+  transition: width .42s ease;
+}
+
+.runner {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  transition: left .42s ease;
+  transform: translateX(-50%);
+}
+
+.runner::before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 100% 3px no-repeat,
+    linear-gradient(90deg, var(--ink), var(--ink)) center / 3px 100% no-repeat,
+    var(--cs);
+  filter: drop-shadow(2px 2px 0 var(--white));
+}
+
+.dots {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.dot {
+  flex: 1;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(88, 80, 68, .22);
+}
+
+.dot.done { background: var(--mint); }
+.dot.current { background: var(--ink); }
+
+.question-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 18px 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.question-card {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 22px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 30px 24px 34px 26px;
+  background: rgba(255, 253, 245, .96);
+  box-shadow: var(--shadow);
+}
+
+.question-card.bump {
+  animation: bump .34s ease both;
+}
+
+@keyframes bump {
+  0% { transform: rotate(0) scale(1); }
+  45% { transform: rotate(-.8deg) scale(1.012); }
+  100% { transform: rotate(0) scale(1); }
+}
+
+.question-title {
+  margin: 0;
+  font-size: clamp(22px, 6vw, 30px);
+  line-height: 1.35;
+  font-weight: 900;
+}
+
+.question-hint {
+  min-height: 26px;
+  margin: 10px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+  font-weight: 700;
+}
+
+.options {
+  display: grid;
+  gap: 11px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 22px 18px 24px 20px;
+  background: var(--white);
+  box-shadow: 3px 3px 0 rgba(8, 8, 8, .75);
+  animation: optionIn .28s both;
+  position: relative;
+  overflow: hidden;
+}
+
+.option:hover,
+.option:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 rgba(8, 8, 8, .75);
+}
+
+.option:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.option.selected {
+  background: var(--ink);
+  color: var(--white);
+  transform: translate(-2px, -2px) rotate(-.3deg);
+  box-shadow: 6px 6px 0 var(--val);
+}
+
+.option.locked {
+  pointer-events: none;
+}
+
+.option::after {
+  content: "";
+  position: absolute;
+  inset: auto auto var(--tap-y, 50%) var(--tap-x, 50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .48);
+  transform: translate(-50%, 50%) scale(0);
+  opacity: 0;
+}
+
+.option.pulse::after {
+  animation: optionPulse .36s ease-out;
+}
+
+@keyframes optionPulse {
+  0% { opacity: .9; transform: translate(-50%, 50%) scale(.2); }
+  100% { opacity: 0; transform: translate(-50%, 50%) scale(18); }
+}
+
+.option-index {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 900;
+}
+
+.option-text {
+  flex: 1;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 800;
+}
+
+@keyframes optionIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--ink);
+  background: rgba(244, 241, 232, .94);
+  backdrop-filter: blur(12px);
+}
+
+.footer-btn {
+  flex: 1;
+  min-height: 50px;
+  padding: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: var(--shadow-soft);
+}
+
+.footer-btn.next {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.footer-btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.center-page {
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.complete-card,
+.loading-card,
+.share-card {
+  width: min(100%, 390px);
+  padding: 26px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 32px 24px 36px 26px;
+  background: rgba(255, 253, 245, .96);
+  box-shadow: var(--shadow);
+}
+
+.complete-icon,
+.loading-icon {
+  margin: 0 auto 12px;
+  width: 98px;
+  height: 98px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 38px 28px 42px 30px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 46px;
+  font-weight: 900;
+}
+
+.complete-card h2,
+.loading-card h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.complete-card p,
+.loading-card p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-weight: 700;
+}
+
+.loading-icon {
+  animation: roll 1.8s ease-in-out infinite;
+}
+
+@keyframes roll {
+  0%, 100% { transform: rotate(-5deg) translateY(0); }
+  50% { transform: rotate(7deg) translateY(-5px); }
+}
+
+.load-line {
+  width: 100%;
+  height: 15px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  overflow: hidden;
+}
+
+.load-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 10px, #2f2f2f 10px 16px);
+  transition: width .24s ease;
+}
+
+.load-pct {
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.result-scroll {
+  padding-top: max(18px, env(safe-area-inset-top));
+}
+
+.result-card {
+  padding: 22px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 34px 26px 38px 28px;
+  background: rgba(255, 253, 245, .96);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.result-card.revealed {
+  animation: resultReveal .48s cubic-bezier(.2, .9, .2, 1.18) both;
+}
+
+@keyframes resultReveal {
+  0% { transform: translateY(14px) rotate(-.6deg) scale(.96); }
+  58% { transform: translateY(-3px) rotate(.4deg) scale(1.015); }
+  100% { transform: translateY(0) rotate(0) scale(1); }
+}
+
+.result-icon {
+  position: relative;
+  width: 126px;
+  height: 126px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  border: 3px solid var(--ink);
+  border-radius: 46px 36px 48px 38px;
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+  font-size: 48px;
+  font-weight: 900;
+}
+
+.result-icon::before {
+  content: "";
+  position: absolute;
+  inset: 22px;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+}
+
+.result-name {
+  margin: 0;
+  font-size: clamp(28px, 8vw, 40px);
+  line-height: 1.16;
+  font-weight: 900;
+}
+
+.result-tag {
+  margin: 8px 0 18px;
+  color: var(--muted);
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.score-card {
+  padding: 14px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 22px 18px 24px 20px;
+  box-shadow: var(--shadow-soft);
+  background: var(--cs-soft);
+}
+
+.score-card.val { background: var(--val-soft); }
+
+.score-card span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 900;
+}
+
+.score-card b {
+  display: block;
+  margin-top: 4px;
+  font-size: 36px;
+  font-weight: 900;
+}
+
+.section {
+  margin-top: 14px;
+  padding: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 28px 22px 32px 24px;
+  background: rgba(255, 253, 245, .94);
+  box-shadow: var(--shadow-soft);
+}
+
+.section h3 {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.dim {
+  margin-bottom: 13px;
+}
+
+.dim:last-child { margin-bottom: 0; }
+
+.dim-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.bar {
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.bar-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  transition: width .75s cubic-bezier(.16, 1, .3, 1);
+}
+
+.advice-list {
+  display: grid;
+  gap: 10px;
+}
+
+.advice {
+  padding: 13px;
+  border: 2px solid var(--ink);
+  border-radius: 20px 16px 22px 18px;
+  background: var(--white);
+  text-align: left;
+}
+
+.advice b {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.advice p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+
+.report-card {
+  padding: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 22px 18px 24px 20px;
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 12px;
+}
+
+.report-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.report-title {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.report-time,
+.empty {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+
+.report-score {
+  flex: 0 0 auto;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.share-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(8, 8, 8, .45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease, visibility .2s ease;
+}
+
+.share-popup.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.share-card {
+  transform: translateY(16px) rotate(-.4deg);
+  transition: transform .24s ease;
+}
+
+.share-popup.active .share-card {
+  transform: translateY(0) rotate(0);
+}
+
+.share-card h3 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.share-card p {
+  margin: 0 0 18px;
+  padding: 14px;
+  border: 2px dashed var(--ink);
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--muted);
+  line-height: 1.65;
+  font-weight: 800;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 60;
+  transform: translate(-50%, 12px);
+  max-width: calc(100% - 40px);
+  padding: 11px 15px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 900;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.ink-pop {
+  position: fixed;
+  z-index: 40;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  pointer-events: none;
+  animation: inkPop .5s ease-out forwards;
+}
+
+.spark {
+  position: fixed;
+  z-index: 42;
+  width: 12px;
+  height: 32px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cs);
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(var(--rot));
+  animation: sparkOut .7s ease-out forwards;
+}
+
+@keyframes sparkOut {
+  0% { opacity: 1; translate: 0 0; scale: .65; }
+  100% { opacity: 0; translate: var(--dx) var(--dy); scale: .15; }
+}
+
+@keyframes inkPop {
+  0% { opacity: .95; transform: translate(-50%, -50%) scale(.35); }
+  60% { opacity: .8; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.15); }
+}
+
+@media (max-width: 390px) {
+  .scroll,
+  .question-body { padding-left: 14px; padding-right: 14px; }
+  .intro-grid { gap: 7px; }
+  .mini-card { padding: 10px 6px; }
+  .score-grid { grid-template-columns: 1fr; }
+  .secondary-row { flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="page active" id="coverPage">
+    <div class="scroll">
+      <div class="shell">
+        <div class="top-actions">
+          <button class="ghost-btn sound-btn" id="soundBtn" type="button" aria-pressed="true">音效 开</button>
+          <button class="ghost-btn" id="historyBtn" type="button">战绩本</button>
+        </div>
+
+        <article class="panel">
+          <span class="sticker one">急停扣分?</span>
+          <span class="sticker two">技能拯救瞄边</span>
+          <button class="hero-mark" id="heroMark" type="button" aria-label="试射准星">
+            <span class="bullet a"></span>
+            <span class="crosshair"></span>
+            <span class="bullet b"></span>
+          </button>
+          <h1 class="title">你更适合打 <span>CS2</span><br>还是无畏契约？</h1>
+          <p class="subtitle">12 道整活题，测测你的排位灵魂到底是“默认控图老登”，还是“技能一开全场安静”的特工。</p>
+        </article>
+
+        <div class="intro-card">
+          <div class="intro-grid">
+            <div class="mini-card">
+              <span class="mini-ico">A</span>
+              <b>枪法洁癖</b>
+              <small>急停、定位、爆头执念</small>
+            </div>
+            <div class="mini-card">
+              <span class="mini-ico">S</span>
+              <b>技能浓度</b>
+              <small>烟闪墙大招一起上</small>
+            </div>
+            <div class="mini-card">
+              <span class="mini-ico">GG</span>
+              <b>心态检测</b>
+              <small>看你怎么优雅破防</small>
+            </div>
+          </div>
+        </div>
+
+        <button class="primary-btn" id="startBtn" type="button">开始鉴定我的排位灵魂</button>
+        <div class="secondary-row">
+          <button class="soft-btn" id="sampleShareBtn" type="button">偷看分享文案</button>
+          <button class="soft-btn" id="historyBtn2" type="button">查看历史结果</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="questionPage">
+    <header class="question-header">
+      <div class="shell">
+        <div class="q-row">
+          <div class="q-num" id="qNum">01 / 12</div>
+          <div class="q-pill" id="qPill">枪法洁癖</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+          <div class="runner" id="progressRunner"></div>
+        </div>
+        <div class="dots" id="dots"></div>
+      </div>
+    </header>
+    <div class="question-body">
+      <article class="question-card">
+        <h2 class="question-title" id="questionText"></h2>
+        <p class="question-hint" id="questionHint"></p>
+        <div class="options" id="options"></div>
+      </article>
+    </div>
+    <footer class="footer">
+      <button class="footer-btn" id="quitBtn" type="button">先撤回大厅</button>
+      <button class="footer-btn" id="prevBtn" type="button">上一题</button>
+      <button class="footer-btn next" id="nextBtn" type="button">下一题</button>
+    </footer>
+  </section>
+
+  <section class="page center-page" id="completePage">
+    <article class="complete-card">
+      <div class="complete-icon">12</div>
+      <h2>鉴定材料已收齐</h2>
+      <p>系统正在翻你的急停、peek、技能和嘴硬记录。</p>
+      <button class="primary-btn" id="viewResultBtn" type="button">查看我的游戏命格</button>
+    </article>
+  </section>
+
+  <section class="page center-page" id="loadingPage">
+    <article class="loading-card">
+      <div class="loading-icon">VS</div>
+      <h2 id="loadingText">正在分析你的准星漂移...</h2>
+      <p>请保持冷静，系统不会公开你白给的那一枪。</p>
+      <div class="load-line"><div class="load-fill" id="loadingFill"></div></div>
+      <div class="load-pct" id="loadingPct">0%</div>
+    </article>
+  </section>
+
+  <section class="page" id="resultPage">
+    <div class="scroll result-scroll">
+      <div class="shell">
+        <div class="top-actions">
+          <button class="ghost-btn" id="resultBackBtn" type="button">回到封面</button>
+          <button class="ghost-btn" id="shareBtn" type="button">分享战报</button>
+        </div>
+        <article class="result-card">
+          <div class="result-icon" id="resultIcon">VS</div>
+          <h2 class="result-name" id="resultName"></h2>
+          <p class="result-tag" id="resultTag"></p>
+          <div class="score-grid">
+            <div class="score-card">
+              <span>CS2 适配度</span>
+              <b id="cs2ScoreText">0%</b>
+            </div>
+            <div class="score-card val">
+              <span>无畏契约适配度</span>
+              <b id="valorantScoreText">0%</b>
+            </div>
+          </div>
+        </article>
+        <section class="section">
+          <h3>五维排位雷达</h3>
+          <div id="dimList"></div>
+        </section>
+        <section class="section">
+          <h3>系统给你的嘴硬建议</h3>
+          <div class="advice-list" id="adviceList"></div>
+        </section>
+        <div class="secondary-row">
+          <button class="soft-btn" id="restartBtn" type="button">再测一把</button>
+          <button class="soft-btn" id="openReportsBtn" type="button">历史战报</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="reportPage">
+    <div class="scroll">
+      <div class="shell">
+        <div class="top-actions">
+          <button class="ghost-btn" id="reportBackBtn" type="button">回到封面</button>
+          <span class="badge">最多保留 12 条</span>
+        </div>
+        <section class="section">
+          <h3>历史战报</h3>
+          <div id="reportList"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="share-popup" id="sharePopup" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <article class="share-card">
+    <h3 id="shareTitle">把这份战报发出去</h3>
+    <p id="shareText">系统判定我是双修排位打工人，哪里缺人我去哪边，主打一个排位劳务派遣。</p>
+    <button class="primary-btn" id="shareNativeBtn" type="button">立即分享</button>
+    <div class="secondary-row">
+      <button class="soft-btn" id="copyBtn" type="button">复制文案</button>
+      <button class="soft-btn" id="closeShareBtn" type="button">关闭</button>
+    </div>
+  </article>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DIMENSIONS = {
+  aim: { label: "枪法洁癖", color: "#ffb347" },
+  tactics: { label: "战术纪律", color: "#94e8ff" },
+  ability: { label: "技能浓度", color: "#ff5f6d" },
+  tempo: { label: "节奏口味", color: "#b7f5ca" },
+  mindset: { label: "排位心态", color: "#cdbbff" }
+};
+
+const QUESTIONS = [
+  {
+    type: "aim",
+    text: "拐角突然蹦出来一个人，你的第一反应是？",
+    hint: "别装了，准星当时在哪里系统都知道。",
+    options: [
+      { text: "停住，准星抬头，点一下，像没睡醒但手很稳", cs2: 10, valorant: 5 },
+      { text: "先扫两发找感觉，弹道会告诉我答案", cs2: 8, valorant: 3 },
+      { text: "技能先糊脸上，打不打得过另说，仪式感要有", cs2: 2, valorant: 10 },
+      { text: "大喊一声有人，然后把队友也吓停", cs2: 3, valorant: 4 }
+    ]
+  },
+  {
+    type: "tactics",
+    text: "队友说“这把默认控图，慢慢拿信息”，你会？",
+    hint: "这是灵魂分叉口：耐心还是血压。",
+    options: [
+      { text: "懂了，先抢关键位，再用道具慢慢磨", cs2: 10, valorant: 5 },
+      { text: "我可以等，但超过 40 秒我会开始怀疑人生", cs2: 7, valorant: 6 },
+      { text: "能不能直接打一套技能进点？我手里的大招很烫", cs2: 3, valorant: 10 },
+      { text: "默认是什么？我已经在对面家门口了", cs2: 4, valorant: 4 }
+    ]
+  },
+  {
+    type: "tempo",
+    text: "残局 1v2，包点安静得像期末考场，你会怎么打？",
+    hint: "这个时候最吵的通常是自己的心跳。",
+    options: [
+      { text: "先骗信息，切角，一步一步把对面折磨到急", cs2: 10, valorant: 5 },
+      { text: "看道具剩多少，有烟有闪就还有故事", cs2: 8, valorant: 6 },
+      { text: "技能探路，大招开路，观众席准备鼓掌", cs2: 3, valorant: 10 },
+      { text: "直接拉，赢了剪视频，输了说鼠标垫滑", cs2: 5, valorant: 5 }
+    ]
+  },
+  {
+    type: "ability",
+    text: "点里同时出现烟、闪、墙、火、侦测技能，你的内心是？",
+    hint: "有些人看到混乱会头疼，有些人看到混乱会回家。",
+    options: [
+      { text: "我只想知道人在哪，别让屏幕变 PPT", cs2: 9, valorant: 2 },
+      { text: "能接受，但最好每个东西都有明确目的", cs2: 7, valorant: 6 },
+      { text: "舒服了，这才叫进点套餐", cs2: 3, valorant: 10 },
+      { text: "我看不懂，但我会跟着队友冲，很有参与感", cs2: 4, valorant: 7 }
+    ]
+  },
+  {
+    type: "aim",
+    text: "练枪房你最多能待多久？",
+    hint: "诚实一点，别把刷短视频时间算进去。",
+    options: [
+      { text: "半小时起步，准星不热我不出门", cs2: 10, valorant: 6 },
+      { text: "十几分钟够了，主要让手醒一下", cs2: 7, valorant: 7 },
+      { text: "练技能点位比练枪更让我有安全感", cs2: 3, valorant: 10 },
+      { text: "我进练枪房只是为了换皮肤看手感", cs2: 3, valorant: 4 }
+    ]
+  },
+  {
+    type: "tactics",
+    text: "让你背一套投掷物或技能阵容，你的态度是？",
+    hint: "从这里开始，野排和职业梦正式分家。",
+    options: [
+      { text: "给我点位图，我今晚就把烟闪火安排明白", cs2: 10, valorant: 5 },
+      { text: "背两三个常用的就行，太多脑子会蓝屏", cs2: 7, valorant: 7 },
+      { text: "技能阵容可以，最好还能喊出酷炫名字", cs2: 4, valorant: 10 },
+      { text: "我选择相信现场发挥，听起来很自由", cs2: 3, valorant: 3 }
+    ]
+  },
+  {
+    type: "mindset",
+    text: "你更能接受哪种死法？",
+    hint: "没有都能接受这个选项，别骗自己。",
+    options: [
+      { text: "被一枪秒，至少我知道是枪没对过", cs2: 10, valorant: 4 },
+      { text: "被闪白被烟隔，死得比较有战术含量", cs2: 8, valorant: 5 },
+      { text: "被技能连环控住，虽然动不了但节目效果很好", cs2: 2, valorant: 10 },
+      { text: "都不接受，我会立刻进入嘴硬复盘模式", cs2: 4, valorant: 4 }
+    ]
+  },
+  {
+    type: "tempo",
+    text: "开黑时你最想当哪个位置？",
+    hint: "别只说随便，随便通常最后变成补位痛苦面具。",
+    options: [
+      { text: "突破位，第一身位出去给兄弟们一个交代", cs2: 8, valorant: 7 },
+      { text: "狙位，镜一开，世界安静", cs2: 10, valorant: 5 },
+      { text: "指挥或道具位，输赢先看我这口锅背不背得动", cs2: 9, valorant: 6 },
+      { text: "技能工具人，信息、烟、闪、治疗我全包", cs2: 3, valorant: 10 }
+    ]
+  },
+  {
+    type: "mindset",
+    text: "输了排位之后，你最像哪种人？",
+    hint: "结果页不会公开处刑，但你自己心里有数。",
+    options: [
+      { text: "看死亡回放和站位，准备下一把把自己修好", cs2: 9, valorant: 7 },
+      { text: "研究哪颗烟没给好，越想越像战术教练", cs2: 10, valorant: 5 },
+      { text: "复盘技能配合，感觉队友和我不在同一部动漫", cs2: 3, valorant: 10 },
+      { text: "退出游戏五分钟，然后又点开始匹配", cs2: 5, valorant: 5 }
+    ]
+  },
+  {
+    type: "ability",
+    text: "你对英雄、技能、皮肤和地图机制的兴趣是？",
+    hint: "有人来打枪，有人来研究版本答案。",
+    options: [
+      { text: "我主要关心枪、经济和地图控制，别太花", cs2: 10, valorant: 3 },
+      { text: "有机制也行，但核心还是枪要准", cs2: 8, valorant: 7 },
+      { text: "我爱研究角色定位和技能联动，版本更新是电子零食", cs2: 2, valorant: 10 },
+      { text: "皮肤好看我就有动力，输赢先放一放", cs2: 4, valorant: 6 }
+    ]
+  },
+  {
+    type: "tactics",
+    text: "听到“peek、rush、烟、钩锁、闪现”这些词，你的脑内弹幕是？",
+    hint: "网络热梗浓度检测中。",
+    options: [
+      { text: "peek 要有纪律，别一个一个送", cs2: 10, valorant: 5 },
+      { text: "rush 可以，但闪烟必须给到位", cs2: 9, valorant: 6 },
+      { text: "钩锁闪现大招开团，我已经开始热血了", cs2: 2, valorant: 10 },
+      { text: "别管术语，我先白给一波帮大家探点", cs2: 4, valorant: 4 }
+    ]
+  },
+  {
+    type: "mindset",
+    text: "朋友最可能怎么评价你的 FPS 风格？",
+    hint: "最后一题，让朋友替系统补刀。",
+    options: [
+      { text: "这人老派但靠谱，残局有点东西", cs2: 10, valorant: 5 },
+      { text: "枪挺硬，就是战术频道偶尔掉线", cs2: 8, valorant: 4 },
+      { text: "技能一亮全队有安全感，虽然嘴也没停过", cs2: 3, valorant: 10 },
+      { text: "气氛组核心，赢不赢另说，队伍不能没有你", cs2: 5, valorant: 5 }
+    ]
+  }
+];
+
+const RESULTS = {
+  cs2: {
+    icon: "CS",
+    name: "CS2 老登预备役",
+    tag: "你嘴上说随便玩玩，手却在自动找头线。",
+    share: "系统判定我是 CS2 老登预备役，默认控图像上班，残局嘴硬像加班。",
+    advice: [
+      ["适配方向", "你适合枪法、经济、投掷物和慢节奏博弈，越打越像服务器里的老熟人。"],
+      ["上分建议", "把常用图的烟闪火补齐，再把急停和预瞄练到肌肉记忆。"],
+      ["温馨提醒", "别把所有失误都归因于队友脚步大，有时候真是准星低了。"]
+    ]
+  },
+  valorant: {
+    icon: "VL",
+    name: "瓦味拉满特工",
+    tag: "技能一开队友沉默，敌人也沉默，只有你在报点。",
+    share: "系统判定我是瓦味拉满特工，技能一开队友沉默，敌人也沉默。",
+    advice: [
+      ["适配方向", "你适合角色分工、技能联动和节奏变化，越混乱越像你的主场。"],
+      ["上分建议", "选两个常用特工深练，把技能目的说清楚，队友会少问三个问号。"],
+      ["温馨提醒", "技能很好，但枪也要抬头，不然大招开完还是要亲自见人。"]
+    ]
+  },
+  hybrid: {
+    icon: "2X",
+    name: "双修排位打工人",
+    tag: "哪里缺人你去哪边，主打一个 FPS 劳务派遣。",
+    share: "系统判定我是双修排位打工人，哪里缺人我去哪边，主打一个排位劳务派遣。",
+    advice: [
+      ["适配方向", "你两边都能玩，CS2 给你纪律，无畏契约给你节目效果。"],
+      ["上分建议", "别两边同时换灵敏度，先稳定一套基础手感，再切游戏。"],
+      ["温馨提醒", "双修不是借口，别把 CS2 的习惯和瓦的技能按键一起带乱。"]
+    ]
+  },
+  tiredAim: {
+    icon: "AFK",
+    name: "枪法很好但脑子想下班",
+    tag: "你能点头，但不想背书；你会突破，但不想开会。",
+    share: "系统判定我是枪法很好但脑子想下班，能爆头，但不能保证能听完战术。",
+    advice: [
+      ["适配方向", "你更适合轻战术、高反馈的玩法，先让枪法把快乐打出来。"],
+      ["上分建议", "固定练枪时间，少打疲劳排位；困的时候别当指挥，容易把全队带去散步。"],
+      ["温馨提醒", "脑子下班不是错，但请至少记住包在哪里。"]
+    ]
+  },
+  training: {
+    icon: "BOT",
+    name: "建议先去练枪场冷静一下",
+    tag: "系统没有放弃你，只是建议你先别急着折磨队友。",
+    share: "系统判定我建议先去练枪场冷静一下，排位可以输，嘴硬必须赢。",
+    advice: [
+      ["适配方向", "你现在更适合先打基础：准星、移动、报点、别一急就白给。"],
+      ["上分建议", "每天十分钟练枪，加两张地图基础点位，比连跪后玄学换准星有用。"],
+      ["温馨提醒", "别怕，所有高手都当过移动靶，只是他们后来偷偷练了。"]
+    ]
+  }
+};
+
+const STORAGE_KEY = "fpsFitReports";
+const SOUND_KEY = "fpsFitSound";
+const pages = {
+  cover: document.getElementById("coverPage"),
+  question: document.getElementById("questionPage"),
+  complete: document.getElementById("completePage"),
+  loading: document.getElementById("loadingPage"),
+  result: document.getElementById("resultPage"),
+  report: document.getElementById("reportPage")
+};
+
+const AudioFX = {
+  ctx: null,
+  noiseBuffer: null,
+  enabled: localStorage.getItem(SOUND_KEY) !== "off",
+  init() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === "suspended") this.ctx.resume();
+  },
+  setEnabled(value) {
+    this.enabled = value;
+    localStorage.setItem(SOUND_KEY, value ? "on" : "off");
+    syncSoundButton();
+  },
+  tone(freq, duration = .08, type = "sine", gain = .05, delay = 0) {
+    if (!this.enabled) return;
+    this.init();
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const vol = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    vol.gain.setValueAtTime(0, now);
+    vol.gain.linearRampToValueAtTime(gain, now + .012);
+    vol.gain.exponentialRampToValueAtTime(.001, now + duration);
+    osc.connect(vol);
+    vol.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + .02);
+  },
+  noise(duration = .08, gain = .05, filterFreq = 1200, delay = 0) {
+    if (!this.enabled) return;
+    this.init();
+    const sampleRate = this.ctx.sampleRate;
+    const length = Math.max(1, Math.floor(sampleRate * duration));
+    const buffer = this.ctx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.3);
+    }
+    const now = this.ctx.currentTime + delay;
+    const src = this.ctx.createBufferSource();
+    const filter = this.ctx.createBiquadFilter();
+    const vol = this.ctx.createGain();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(filterFreq, now);
+    filter.Q.setValueAtTime(.9, now);
+    vol.gain.setValueAtTime(gain, now);
+    vol.gain.exponentialRampToValueAtTime(.001, now + duration);
+    src.buffer = buffer;
+    src.connect(filter);
+    filter.connect(vol);
+    vol.connect(this.ctx.destination);
+    src.start(now);
+    src.stop(now + duration);
+  },
+  swoop(from, to, duration = .14, gain = .05) {
+    if (!this.enabled) return;
+    this.init();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const vol = this.ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(from, now);
+    osc.frequency.exponentialRampToValueAtTime(to, now + duration);
+    vol.gain.setValueAtTime(0, now);
+    vol.gain.linearRampToValueAtTime(gain, now + .016);
+    vol.gain.exponentialRampToValueAtTime(.001, now + duration);
+    osc.connect(vol);
+    vol.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + .02);
+  },
+  tap() {
+    this.tone(520, .035, "square", .018);
+    this.tone(820, .045, "triangle", .016, .03);
+  },
+  gunshot() {
+    this.noise(.075, .12, 1700);
+    this.noise(.12, .035, 260, .012);
+    this.tone(92, .09, "sawtooth", .035);
+    this.tone(1320, .028, "square", .018, .018);
+  },
+  ability() {
+    this.swoop(360, 1080, .18, .052);
+    this.tone(1480, .08, "triangle", .028, .08);
+    this.noise(.11, .035, 2400, .04);
+  },
+  reload() {
+    this.tone(260, .035, "square", .02);
+    this.tone(410, .035, "square", .018, .08);
+    this.tone(680, .05, "triangle", .025, .16);
+  },
+  scan() {
+    this.tone(720, .045, "sine", .018);
+    this.tone(960, .045, "sine", .018, .045);
+  },
+  select(option) {
+    if (option && option.cs2 > option.valorant + 2) this.gunshot();
+    else if (option && option.valorant > option.cs2 + 2) this.ability();
+    else {
+      this.gunshot();
+      this.ability();
+    }
+    if (navigator.vibrate) navigator.vibrate(12);
+  },
+  back() {
+    this.tone(260, .045, "square", .025);
+    this.swoop(520, 300, .11, .028);
+  },
+  complete() {
+    this.reload();
+    [620, 820, 1040].forEach((freq, index) => this.tone(freq, .09, "triangle", .032, .22 + index * .055));
+  },
+  reveal() {
+    this.noise(.18, .07, 1900);
+    [650, 820, 1020, 1340].forEach((freq, index) => this.tone(freq, .13, "triangle", .045, index * .065));
+  },
+  copy() {
+    this.tone(900, .05, "square", .025);
+    this.tone(1200, .08, "sine", .032, .06);
+  }
+};
+
+let currentQuestion = 0;
+let answers = [];
+let activeQuestions = [];
+let dimScores = freshDimScores();
+let finalResult = RESULTS.hybrid;
+let finalScores = { cs2: 0, valorant: 0 };
+let savedThisResult = false;
+
+function freshDimScores() {
+  return Object.keys(DIMENSIONS).reduce((acc, key) => {
+    acc[key] = { cs2: 0, valorant: 0 };
+    return acc;
+  }, {});
+}
+
+function showPage(name) {
+  Object.values(pages).forEach(page => page.classList.remove("active"));
+  pages[name].classList.add("active");
+}
+
+function syncSoundButton() {
+  const button = document.getElementById("soundBtn");
+  button.textContent = AudioFX.enabled ? "音效 开" : "音效 关";
+  button.classList.toggle("off", !AudioFX.enabled);
+  button.setAttribute("aria-pressed", String(AudioFX.enabled));
+}
+
+function createInkPop(x, y, count = 5) {
+  if (!x || !y) return;
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("span");
+    const angle = (Math.PI * 2 * i) / count + Math.random() * .55;
+    const distance = 18 + Math.random() * 28;
+    dot.className = "ink-pop";
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    dot.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+    dot.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+    document.body.appendChild(dot);
+    window.setTimeout(() => dot.remove(), 560);
+  }
+}
+
+function createSparks(x, y, count = 8) {
+  if (!x || !y) return;
+  for (let i = 0; i < count; i++) {
+    const spark = document.createElement("span");
+    const angle = (Math.PI * 2 * i) / count + Math.random() * .42;
+    const distance = 44 + Math.random() * 46;
+    spark.className = "spark";
+    spark.style.left = `${x}px`;
+    spark.style.top = `${y}px`;
+    spark.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+    spark.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+    spark.style.setProperty("--rot", `${angle}rad`);
+    document.body.appendChild(spark);
+    window.setTimeout(() => spark.remove(), 760);
+  }
+}
+
+function fireHeroShot(event) {
+  const hero = document.getElementById("heroMark");
+  const rect = hero.getBoundingClientRect();
+  const x = event?.clientX || rect.left + rect.width / 2;
+  const y = event?.clientY || rect.top + rect.height / 2;
+  const mark = document.createElement("span");
+  mark.className = "shot-mark";
+  mark.style.left = `${x - rect.left}px`;
+  mark.style.top = `${y - rect.top}px`;
+  hero.appendChild(mark);
+  hero.classList.remove("armed");
+  void hero.offsetWidth;
+  hero.classList.add("armed");
+  AudioFX.gunshot();
+  createInkPop(x, y, 8);
+  window.setTimeout(() => {
+    mark.remove();
+    hero.classList.remove("armed");
+  }, 620);
+}
+
+function bumpQuestionCard() {
+  const card = document.querySelector(".question-card");
+  if (!card) return;
+  card.classList.remove("bump");
+  void card.offsetWidth;
+  card.classList.add("bump");
+}
+
+function shuffleCopy(items) {
+  const copy = items.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function makeQuestionRun() {
+  return shuffleCopy(QUESTIONS).map(question => ({
+    ...question,
+    opts: shuffleCopy(question.options.map((option, originalIndex) => ({ ...option, originalIndex })))
+  }));
+}
+
+function buildDots() {
+  const dots = document.getElementById("dots");
+  dots.innerHTML = "";
+  activeQuestions.forEach(() => {
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dots.appendChild(dot);
+  });
+}
+
+function updateDots() {
+  document.querySelectorAll(".dot").forEach((dot, index) => {
+    dot.className = "dot" + (index < currentQuestion ? " done" : index === currentQuestion ? " current" : "");
+  });
+}
+
+function renderQuestion(index) {
+  currentQuestion = index;
+  const question = activeQuestions[index];
+  const dim = DIMENSIONS[question.type];
+  const pct = ((index + 1) / activeQuestions.length) * 100;
+
+  document.getElementById("qNum").textContent = `${String(index + 1).padStart(2, "0")} / ${activeQuestions.length}`;
+  const pill = document.getElementById("qPill");
+  pill.textContent = dim.label;
+  pill.style.background = `${dim.color}66`;
+  document.getElementById("progressFill").style.width = `${pct}%`;
+  document.getElementById("progressRunner").style.left = `${pct}%`;
+  document.getElementById("questionText").textContent = question.text;
+  document.getElementById("questionHint").textContent = question.hint;
+  document.getElementById("prevBtn").disabled = index === 0;
+  document.getElementById("nextBtn").disabled = answers[index] === undefined;
+  updateDots();
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+  question.opts.forEach((option, optionIndex) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "option" + (answers[index]?.originalIndex === option.originalIndex ? " selected" : "");
+    button.style.animationDelay = `${optionIndex * 45}ms`;
+    button.innerHTML = `<span class="option-index">${optionIndex + 1}</span><span class="option-text">${option.text}</span>`;
+    button.addEventListener("click", event => selectOption(index, option, optionIndex, event));
+    options.appendChild(button);
+  });
+
+  showPage("question");
+}
+
+function selectOption(questionIndex, option, displayIndex, event) {
+  answers[questionIndex] = option;
+  recalcScores();
+  AudioFX.select(option);
+  bumpQuestionCard();
+  if (event && event.clientX && event.clientY) {
+    const target = event.currentTarget;
+    const rect = target.getBoundingClientRect();
+    target.style.setProperty("--tap-x", `${event.clientX - rect.left}px`);
+    target.style.setProperty("--tap-y", `${rect.bottom - event.clientY}px`);
+    target.classList.remove("pulse");
+    void target.offsetWidth;
+    target.classList.add("pulse");
+    createInkPop(event.clientX, event.clientY, 7);
+  }
+  document.querySelectorAll(".option").forEach((button, index) => {
+    button.classList.toggle("selected", index === displayIndex);
+    button.classList.add("locked");
+  });
+  document.getElementById("nextBtn").disabled = false;
+  window.setTimeout(() => {
+    if (questionIndex < activeQuestions.length - 1) renderQuestion(questionIndex + 1);
+    else showPage("complete");
+  }, 250);
+}
+
+function recalcScores() {
+  dimScores = freshDimScores();
+  answers.forEach((option, questionIndex) => {
+    if (!option) return;
+    const question = activeQuestions[questionIndex];
+    dimScores[question.type].cs2 += option.cs2;
+    dimScores[question.type].valorant += option.valorant;
+  });
+}
+
+function startTest() {
+  AudioFX.tap();
+  activeQuestions = makeQuestionRun();
+  answers = [];
+  currentQuestion = 0;
+  finalScores = { cs2: 0, valorant: 0 };
+  savedThisResult = false;
+  dimScores = freshDimScores();
+  buildDots();
+  renderQuestion(0);
+}
+
+function showLoading() {
+  AudioFX.complete();
+  showPage("loading");
+  const messages = [
+    "正在分析你的准星漂移...",
+    "检查你是不是见人先蹲...",
+    "计算技能浓度和嘴硬指数...",
+    "翻阅你不存在的投掷物笔记...",
+    "结果快出炉了，别急着开下一把"
+  ];
+  let progress = 0;
+  const fill = document.getElementById("loadingFill");
+  const pct = document.getElementById("loadingPct");
+  const text = document.getElementById("loadingText");
+  fill.style.width = "0%";
+  pct.textContent = "0%";
+  text.textContent = messages[0];
+  const timer = window.setInterval(() => {
+    progress += 4;
+    fill.style.width = `${progress}%`;
+    pct.textContent = `${progress}%`;
+    if (progress === 24) { text.textContent = messages[1]; AudioFX.scan(); }
+    if (progress === 48) { text.textContent = messages[2]; AudioFX.ability(); }
+    if (progress === 72) { text.textContent = messages[3]; AudioFX.scan(); }
+    if (progress === 92) { text.textContent = messages[4]; AudioFX.reload(); }
+    if (progress >= 100) {
+      window.clearInterval(timer);
+      window.setTimeout(showResult, 430);
+    }
+  }, 48);
+}
+
+function getMaxScores() {
+  const max = freshDimScores();
+  const source = activeQuestions.length ? activeQuestions : QUESTIONS;
+  source.forEach(question => {
+    max[question.type].cs2 += 10;
+    max[question.type].valorant += 10;
+  });
+  return max;
+}
+
+function getDimPercents() {
+  const max = getMaxScores();
+  return Object.keys(DIMENSIONS).reduce((acc, key) => {
+    acc[key] = {
+      cs2: Math.round((dimScores[key].cs2 / max[key].cs2) * 100) || 0,
+      valorant: Math.round((dimScores[key].valorant / max[key].valorant) * 100) || 0
+    };
+    return acc;
+  }, {});
+}
+
+function calculateFinalScores() {
+  recalcScores();
+  const dimPercents = getDimPercents();
+  const values = Object.values(dimPercents);
+  const cs2 = Math.round(values.reduce((sum, dim) => sum + dim.cs2, 0) / values.length);
+  const valorant = Math.round(values.reduce((sum, dim) => sum + dim.valorant, 0) / values.length);
+  return { cs2, valorant };
+}
+
+function chooseResult(scores) {
+  const dimPercents = getDimPercents();
+  const aim = dimPercents.aim;
+  const tactics = dimPercents.tactics;
+  const ability = dimPercents.ability;
+  const tempo = dimPercents.tempo;
+  const mindset = dimPercents.mindset;
+  const average = Math.round((scores.cs2 + scores.valorant) / 2);
+  const diff = scores.cs2 - scores.valorant;
+
+  if (average < 42 || mindset.cs2 < 38 && mindset.valorant < 38) return RESULTS.training;
+  if (aim.cs2 >= 70 && tactics.cs2 < 55 && ability.valorant < 58 && tempo.valorant < 58) return RESULTS.tiredAim;
+  if (diff >= 12) return RESULTS.cs2;
+  if (diff <= -12) return RESULTS.valorant;
+  if (ability.valorant >= 74 && scores.valorant >= scores.cs2 - 4) return RESULTS.valorant;
+  if (tactics.cs2 >= 74 && scores.cs2 >= scores.valorant - 4) return RESULTS.cs2;
+  return RESULTS.hybrid;
+}
+
+function showResult() {
+  finalScores = calculateFinalScores();
+  finalResult = chooseResult(finalScores);
+  renderResult();
+  saveReport();
+  showPage("result");
+  AudioFX.reveal();
+  const card = document.querySelector(".result-card");
+  card.classList.remove("revealed");
+  void card.offsetWidth;
+  card.classList.add("revealed");
+  window.setTimeout(() => createInkPop(window.innerWidth / 2, Math.min(window.innerHeight * .26, 220), 12), 180);
+  window.setTimeout(() => createSparks(window.innerWidth / 2, Math.min(window.innerHeight * .23, 210), 10), 240);
+}
+
+function renderResult() {
+  document.getElementById("resultIcon").textContent = finalResult.icon;
+  document.getElementById("resultName").textContent = finalResult.name;
+  document.getElementById("resultTag").textContent = finalResult.tag;
+  animateNumber(document.getElementById("cs2ScoreText"), 0, finalScores.cs2, 950, value => `${value}%`);
+  animateNumber(document.getElementById("valorantScoreText"), 0, finalScores.valorant, 950, value => `${value}%`);
+
+  const dimList = document.getElementById("dimList");
+  const dimPercents = getDimPercents();
+  dimList.innerHTML = "";
+  Object.keys(DIMENSIONS).forEach(key => {
+    const dim = DIMENSIONS[key];
+    const cs = dimPercents[key].cs2;
+    const val = dimPercents[key].valorant;
+    const leader = cs >= val ? `CS2 ${cs}%` : `瓦 ${val}%`;
+    const fill = Math.max(cs, val);
+    const color = cs >= val ? "var(--cs)" : "var(--val)";
+    const row = document.createElement("div");
+    row.className = "dim";
+    row.innerHTML = `
+      <div class="dim-top"><span>${dim.label}</span><span id="dim-${key}">${leader}</span></div>
+      <div class="bar"><div class="bar-fill" id="bar-${key}" style="background:${color}"></div></div>
+    `;
+    dimList.appendChild(row);
+    window.setTimeout(() => {
+      document.getElementById(`bar-${key}`).style.width = `${fill}%`;
+    }, 160);
+  });
+
+  const adviceList = document.getElementById("adviceList");
+  adviceList.innerHTML = "";
+  finalResult.advice.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "advice";
+    card.innerHTML = `<b>${item[0]}</b><p>${item[1]}</p>`;
+    adviceList.appendChild(card);
+  });
+  updateShareText();
+}
+
+function animateNumber(element, from, to, duration, formatter) {
+  const start = performance.now();
+  function step(now) {
+    const raw = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - raw, 3);
+    element.textContent = formatter(Math.round(from + (to - from) * eased));
+    if (raw < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function getReports() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveReport() {
+  if (savedThisResult) return;
+  const reports = getReports();
+  reports.unshift({
+    title: finalResult.name,
+    tag: finalResult.tag,
+    cs2: finalScores.cs2,
+    valorant: finalScores.valorant,
+    time: new Date().toLocaleString("zh-CN", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    })
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(reports.slice(0, 12)));
+  savedThisResult = true;
+}
+
+function renderReports() {
+  const list = document.getElementById("reportList");
+  const reports = getReports();
+  if (!reports.length) {
+    list.innerHTML = `<div class="empty">还没有战报。先打一套测试，让系统看看你到底该去哪里白给。</div>`;
+    return;
+  }
+  list.innerHTML = "";
+  reports.forEach(report => {
+    const card = document.createElement("article");
+    card.className = "report-card";
+    card.innerHTML = `
+      <div class="report-top">
+        <div>
+          <div class="report-title">${report.title}</div>
+          <div class="report-time">${report.time}</div>
+        </div>
+        <div class="report-score">${Math.max(report.cs2, report.valorant)}%</div>
+      </div>
+      <div class="report-time">CS2 ${report.cs2}% / 无畏契约 ${report.valorant}% · ${report.tag}</div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function openReports() {
+  renderReports();
+  showPage("report");
+}
+
+function updateShareText() {
+  document.getElementById("shareText").textContent = finalResult.share;
+}
+
+async function shareNow() {
+  updateShareText();
+  const text = document.getElementById("shareText").textContent;
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "你更适合打 CS2 还是无畏契约？",
+        text,
+        url: window.location.href
+      });
+      closeShare();
+      return;
+    } catch (error) {
+      return;
+    }
+  }
+  copyShareText();
+}
+
+function copyShareText() {
+  const text = `${document.getElementById("shareText").textContent} ${window.location.href}`;
+  navigator.clipboard.writeText(text).then(() => {
+    AudioFX.copy();
+    toast("分享文案已复制");
+    closeShare();
+  }).catch(() => toast("复制失败，请手动复制"));
+}
+
+function openShare() {
+  AudioFX.tap();
+  updateShareText();
+  document.getElementById("sharePopup").classList.add("active");
+}
+
+function closeShare() {
+  AudioFX.back();
+  document.getElementById("sharePopup").classList.remove("active");
+}
+
+function toast(message) {
+  const el = document.getElementById("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  window.clearTimeout(el._timer);
+  el._timer = window.setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+document.addEventListener("pointerdown", event => {
+  const clickable = event.target.closest("button, .option");
+  if (!clickable) return;
+  AudioFX.init();
+  if (!clickable.classList.contains("option") && clickable.id !== "heroMark") AudioFX.tap();
+  createInkPop(event.clientX, event.clientY, clickable.classList.contains("primary-btn") ? 8 : 4);
+});
+
+document.addEventListener("keydown", event => {
+  if (!pages.question.classList.contains("active")) return;
+  if (/^[1-4]$/.test(event.key)) {
+    const option = document.querySelectorAll(".option")[Number(event.key) - 1];
+    if (option && !option.classList.contains("locked")) option.click();
+  }
+  if (event.key === "ArrowLeft" && currentQuestion > 0) {
+    event.preventDefault();
+    document.getElementById("prevBtn").click();
+  }
+  if (event.key === "ArrowRight" && answers[currentQuestion] !== undefined) {
+    event.preventDefault();
+    document.getElementById("nextBtn").click();
+  }
+});
+
+document.getElementById("soundBtn").addEventListener("click", () => {
+  AudioFX.setEnabled(!AudioFX.enabled);
+  if (AudioFX.enabled) AudioFX.complete();
+});
+document.getElementById("heroMark").addEventListener("click", fireHeroShot);
+document.getElementById("startBtn").addEventListener("click", startTest);
+document.getElementById("historyBtn").addEventListener("click", openReports);
+document.getElementById("historyBtn2").addEventListener("click", openReports);
+document.getElementById("sampleShareBtn").addEventListener("click", openShare);
+document.getElementById("quitBtn").addEventListener("click", () => { AudioFX.back(); showPage("cover"); });
+document.getElementById("prevBtn").addEventListener("click", () => {
+  AudioFX.back();
+  if (currentQuestion > 0) renderQuestion(currentQuestion - 1);
+});
+document.getElementById("nextBtn").addEventListener("click", () => {
+  if (answers[currentQuestion] === undefined) return;
+  AudioFX.tap();
+  if (currentQuestion < activeQuestions.length - 1) renderQuestion(currentQuestion + 1);
+  else showPage("complete");
+});
+document.getElementById("viewResultBtn").addEventListener("click", showLoading);
+document.getElementById("restartBtn").addEventListener("click", startTest);
+document.getElementById("resultBackBtn").addEventListener("click", () => { AudioFX.back(); showPage("cover"); });
+document.getElementById("reportBackBtn").addEventListener("click", () => { AudioFX.back(); showPage("cover"); });
+document.getElementById("openReportsBtn").addEventListener("click", openReports);
+document.getElementById("shareBtn").addEventListener("click", openShare);
+document.getElementById("shareNativeBtn").addEventListener("click", shareNow);
+document.getElementById("copyBtn").addEventListener("click", copyShareText);
+document.getElementById("closeShareBtn").addEventListener("click", closeShare);
+document.getElementById("sharePopup").addEventListener("click", event => {
+  if (event.target.id === "sharePopup") closeShare();
+});
+
+buildDots();
+syncSoundButton();
+updateShareText();
+</script>
+</body>
+</html>
